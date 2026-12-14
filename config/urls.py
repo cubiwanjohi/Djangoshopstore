@@ -14,6 +14,12 @@ urlpatterns = [
     # Inventory management
     path("inventory/", include("inventory.urls")),
 
+    # Erp dashboard
+    path("erp/", include("erp.urls")),
+
+    # Supplier management
+    path("erp/suppliers/", include("suppliers.urls")),
+
     # Store functionality
     path("", include("store.urls")),
 
@@ -25,6 +31,7 @@ urlpatterns = [
 
     # Product reviews
     path("reviews/", include("reviews.urls")),
+
 ]
 
 

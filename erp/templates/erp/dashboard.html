@@ -1,0 +1,194 @@
+
+{% extends "store/base.html" %}
+
+{% block title %}ERP Dashboard | ShopStore{% endblock %}
+
+{% block content %}
+<div class="erp-dashboard">
+
+    <div class="erp-heading">
+        <div>
+            <h1>Business Management Dashboard</h1>
+            <p>Monitor your business operations from one place.</p>
+        </div>
+        <span class="erp-label">Internal ERP</span>
+    </div>
+
+    <!-- Business Overview -->
+    <section class="erp-section">
+        <h2>Business Overview</h2>
+
+        <div class="erp-summary-grid">
+
+            <div class="erp-card">
+                <span>Total Products</span>
+                <strong>{{ total_products }}</strong>
+                <small>Products in your catalogue</small>
+            </div>
+
+            <div class="erp-card">
+                <span>Total Stock</span>
+                <strong>{{ total_stock }}</strong>
+                <small>Units currently recorded</small>
+            </div>
+
+            <div class="erp-card">
+                <span>Low Stock Products</span>
+                <strong>{{ low_stock_count }}</strong>
+                <small>At or below {{ low_stock_threshold }} units</small>
+            </div>
+
+            <div class="erp-card">
+                <span>Total Orders</span>
+                <strong>{{ total_orders }}</strong>
+                <small>All customer orders</small>
+            </div>
+
+            <div class="erp-card">
+                <span>Pending Orders</span>
+                <strong>{{ pending_orders }}</strong>
+                <small>Orders awaiting payment</small>
+            </div>
+
+            <div class="erp-card">
+                <span>Paid Orders</span>
+                <strong>{{ paid_orders }}</strong>
+                <small>Orders marked as paid</small>
+            </div>
+
+            <div class="erp-card">
+                <span>Pending Payments</span>
+                <strong>{{ pending_payments }}</strong>
+                <small>Payments awaiting confirmation</small>
+            </div>
+
+            <div class="erp-card">
+                <span>Completed Payments</span>
+                <strong>{{ completed_payments }}</strong>
+                <small>Successfully completed payments</small>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Business Operations -->
+    <section class="erp-section">
+        <h2>Business Operations</h2>
+
+        <div class="erp-module-grid">
+
+            <a href="{% url 'inventory:dashboard' %}" class="erp-module">
+                <h3>Inventory Management</h3>
+                <p>
+                    Monitor stock levels, stock movements and inventory reports.
+                </p>
+                <span>Open Inventory →</span>
+            </a>
+
+            <a href="{% url 'orders:fulfilment_dashboard' %}" class="erp-module">
+                <h3>Order Management</h3>
+                <p>
+                    Manage customer orders, fulfilment and delivery progress.
+                </p>
+                <span>Manage Orders →</span>
+            </a>
+
+            <a href="{% url 'suppliers:list' %}" class="erp-module">
+                <h3>Supplier Management</h3>
+                <p>
+                    Register suppliers, manage contact details and monitor supplier status.
+                </p>
+                <span>Manage Suppliers →</span>
+            </a>
+
+            <a href="{% url 'product_list' %}" class="erp-module">
+                <h3>Online Store</h3>
+                <p>
+                    View the public ShopStore website and product catalogue.
+                </p>
+                <span>Open Store →</span>
+            </a>
+
+            <a href="{% url 'admin:index' %}" class="erp-module">
+                <h3>Administration</h3>
+                <p>
+                    Access Django administration and registered business data.
+                </p>
+                <span>Open Admin →</span>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- Recent Orders -->
+    <section class="erp-section">
+        <h2>Recent Orders</h2>
+
+        {% if recent_orders %}
+            <div class="erp-table-wrapper">
+                <table class="erp-table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Payment Status</th>
+                            <th>Delivery Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for order in recent_orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.customer_name }}</td>
+                                <td>{{ order.created_at|date:"d M Y" }}</td>
+                                <td>{{ order.get_status_display }}</td>
+                                <td>{{ order.get_delivery_status_display }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No orders have been recorded yet.</p>
+        {% endif %}
+    </section>
+
+    <!-- Recent Stock Activity -->
+    <section class="erp-section">
+        <h2>Recent Stock Activity</h2>
+
+        {% if recent_stock_movements %}
+            <div class="erp-table-wrapper">
+                <table class="erp-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Movement</th>
+                            <th>Quantity</th>
+                            <th>Recorded By</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for movement in recent_stock_movements %}
+                            <tr>
+                                <td>{{ movement.product.name }}</td>
+                                <td>{{ movement.get_movement_type_display }}</td>
+                                <td>{{ movement.quantity }}</td>
+                                <td>{{ movement.created_by|default:"System" }}</td>
+                                <td>{{ movement.created_at|date:"d M Y H:i" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No stock movements have been recorded yet.</p>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}
