@@ -1,0 +1,111 @@
+
+{% extends "store/base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2>Goods Receipt: {{ receipt.receipt_number }}</h2>
+            <p class="text-muted mb-0">
+                Purchase Order: {{ receipt.purchase_order.order_number }}
+            </p>
+        </div>
+
+        <a href="{% url 'procurement:purchase_order_detail' receipt.purchase_order.pk %}"
+           class="btn btn-outline-secondary">
+            Back to Purchase Order
+        </a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Receipt Information</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <strong>Receipt Number</strong>
+                    <p>{{ receipt.receipt_number }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Purchase Order</strong>
+                    <p>
+                        <a href="{% url 'procurement:purchase_order_detail' receipt.purchase_order.pk %}">
+                            {{ receipt.purchase_order.order_number }}
+                        </a>
+                    </p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Supplier</strong>
+                    <p>{{ receipt.purchase_order.supplier.business_name }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Received Date</strong>
+                    <p>{{ receipt.received_date|date:"d M Y" }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Received By</strong>
+                    <p>{{ receipt.received_by|default:"—" }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Recorded At</strong>
+                    <p>{{ receipt.created_at|date:"d M Y H:i" }}</p>
+                </div>
+
+                <div class="col-12">
+                    <strong>Notes</strong>
+                    <p>{{ receipt.notes|default:"No notes"|linebreaksbr }}</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0">Products Received</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity Received</th>
+                            <th>Purchase Order</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in receipt.items.all %}
+                            <tr>
+                                <td>{{ item.purchase_order_item.product.name }}</td>
+                                <td>
+                                    <strong>{{ item.quantity_received }}</strong>
+                                </td>
+                                <td>{{ receipt.purchase_order.order_number }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">
+                                    No receipt items found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

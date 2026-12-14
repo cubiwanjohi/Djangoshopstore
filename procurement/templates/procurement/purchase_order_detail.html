@@ -1,0 +1,242 @@
+
+{% extends "store/base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2>Purchase Order: {{ purchase_order.order_number }}</h2>
+            <p class="text-muted mb-0">
+                Supplier: {{ purchase_order.supplier.business_name }}
+            </p>
+        </div>
+
+        <a href="{% url 'procurement:purchase_order_list' %}" class="btn btn-outline-secondary">
+            Back to Purchase Orders
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Order Information</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <strong>Order Number</strong>
+                    <p>{{ purchase_order.order_number }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Supplier</strong>
+                    <p>{{ purchase_order.supplier.business_name }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Status</strong>
+                    <p>
+                        {% if purchase_order.status == "received" %}
+                            <span class="badge bg-success">Fully Received</span>
+                        {% elif purchase_order.status == "approved" %}
+                            <span class="badge bg-primary">Approved</span>
+                        {% elif purchase_order.status == "partially_received" %}
+                            <span class="badge bg-info text-dark">Partially Received</span>
+                        {% elif purchase_order.status == "cancelled" %}
+                            <span class="badge bg-danger">Cancelled</span>
+                        {% elif purchase_order.status == "submitted" %}
+                            <span class="badge bg-warning text-dark">Submitted</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Draft</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Order Date</strong>
+                    <p>{{ purchase_order.order_date|date:"d M Y" }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Expected Delivery</strong>
+                    <p>{{ purchase_order.expected_delivery_date|date:"d M Y"|default:"Not specified" }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Created By</strong>
+                    <p>{{ purchase_order.created_by|default:"—" }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Approved By</strong>
+                    <p>{{ purchase_order.approved_by|default:"Not approved" }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Approval Date</strong>
+                    <p>{{ purchase_order.approved_at|date:"d M Y H:i"|default:"—" }}</p>
+                </div>
+
+                <div class="col-12">
+                    <strong>Notes</strong>
+                    <p>{{ purchase_order.notes|default:"No notes"|linebreaksbr }}</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Ordered Products</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity Ordered</th>
+                            <th>Quantity Received</th>
+                            <th>Outstanding</th>
+                            <th>Unit Cost (KSh)</th>
+                            <th>Total (KSh)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in purchase_order.items.all %}
+                            <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.quantity_ordered }}</td>
+                                <td>{{ item.quantity_received }}</td>
+                                <td>{{ item.outstanding_quantity }}</td>
+                                <td>{{ item.unit_cost|floatformat:2 }}</td>
+                                <td>{{ item.line_total|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">
+                                    No products added.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <th colspan="5" class="text-end">Order Total</th>
+                            <th>KSh {{ purchase_order.total_amount|floatformat:2 }}</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Goods Receipt History</h5>
+        </div>
+
+        <div class="card-body">
+            {% if receipts %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Receipt Number</th>
+                                <th>Received Date</th>
+                                <th>Received By</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for receipt in receipts %}
+                                <tr>
+                                    <td>{{ receipt.receipt_number }}</td>
+                                    <td>{{ receipt.received_date|date:"d M Y" }}</td>
+                                    <td>{{ receipt.received_by|default:"—" }}</td>
+                                    <td>
+                                        <a href="{% url 'procurement:goods_receipt_detail' receipt.pk %}"
+                                           class="btn btn-sm btn-outline-success">
+                                            View Receipt
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No goods have been received yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5>Order Actions</h5>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+
+                {% if purchase_order.status == "draft" %}
+                    <a href="{% url 'procurement:purchase_order_update' purchase_order.pk %}"
+                       class="btn btn-outline-primary">
+                        Edit Order
+                    </a>
+
+                    <form method="post" action="{% url 'procurement:purchase_order_submit' purchase_order.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-warning">
+                            Submit for Approval
+                        </button>
+                    </form>
+                {% endif %}
+
+                {% if purchase_order.status == "submitted" %}
+                    <form method="post" action="{% url 'procurement:purchase_order_approve' purchase_order.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success">
+                            Approve Purchase Order
+                        </button>
+                    </form>
+                {% endif %}
+
+                {% if purchase_order.status == "approved" or purchase_order.status == "partially_received" %}
+                    <a href="{% url 'procurement:goods_receipt_create' purchase_order.pk %}"
+                       class="btn btn-success">
+                        Receive Goods
+                    </a>
+                {% endif %}
+
+                {% if purchase_order.status == "draft" or purchase_order.status == "submitted" or purchase_order.status == "approved" %}
+                    <form method="post"
+                          action="{% url 'procurement:purchase_order_cancel' purchase_order.pk %}"
+                          onsubmit="return confirm('Are you sure you want to cancel this purchase order?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger">
+                            Cancel Order
+                        </button>
+                    </form>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,138 @@
+
+{% extends "store/base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Procurement</h2>
+            <p class="text-muted mb-0">Manage suppliers' purchase orders and deliveries.</p>
+        </div>
+
+        <a href="{% url 'procurement:purchase_order_create' %}" class="btn btn-success">
+            Create Purchase Order
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <input
+                        type="text"
+                        name="q"
+                        value="{{ search }}"
+                        class="form-control"
+                        placeholder="Search order number or supplier..."
+                    >
+                </div>
+
+                <div class="col-md-4">
+                    <select name="status" class="form-select">
+                        <option value="">All statuses</option>
+                        {% for value, label in statuses %}
+                            <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-success w-100">
+                        Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="mb-3">Purchase Orders</h5>
+
+            {% if purchase_orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Order Number</th>
+                                <th>Supplier</th>
+                                <th>Order Date</th>
+                                <th>Expected Delivery</th>
+                                <th>Status</th>
+                                <th>Total (KSh)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for order in purchase_orders %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ order.order_number }}</strong>
+                                    </td>
+
+                                    <td>{{ order.supplier.business_name }}</td>
+
+                                    <td>{{ order.order_date|date:"d M Y" }}</td>
+
+                                    <td>
+                                        {{ order.expected_delivery_date|date:"d M Y"|default:"—" }}
+                                    </td>
+
+                                    <td>
+                                        {% if order.status == "received" %}
+                                            <span class="badge bg-success">Received</span>
+                                        {% elif order.status == "approved" %}
+                                            <span class="badge bg-primary">Approved</span>
+                                        {% elif order.status == "partially_received" %}
+                                            <span class="badge bg-info text-dark">Partially Received</span>
+                                        {% elif order.status == "cancelled" %}
+                                            <span class="badge bg-danger">Cancelled</span>
+                                        {% elif order.status == "submitted" %}
+                                            <span class="badge bg-warning text-dark">Submitted</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Draft</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ order.total_amount|floatformat:2 }}</td>
+
+                                    <td>
+                                        <a
+                                            href="{% url 'procurement:purchase_order_detail' order.pk %}"
+                                            class="btn btn-sm btn-outline-success"
+                                        >
+                                            View
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <h5>No purchase orders found</h5>
+                    <p class="text-muted">Create your first purchase order to get started.</p>
+                    <a href="{% url 'procurement:purchase_order_create' %}" class="btn btn-success">
+                        Create Purchase Order
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

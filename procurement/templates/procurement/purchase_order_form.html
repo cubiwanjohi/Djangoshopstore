@@ -1,0 +1,225 @@
+
+{% extends "store/base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h2>{{ page_title|default:"Create Purchase Order" }}</h2>
+        <p class="text-muted">Enter purchase order details and add the products you want to purchase.</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Purchase Order Details</h5>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    {% for field in form %}
+                        <div class="col-md-6">
+                            <label for="{{ field.id_for_label }}" class="form-label">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% for error in field.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Products</h5>
+
+                <button type="button" id="add-item" class="btn btn-sm btn-outline-success">
+                    + Add Product
+                </button>
+            </div>
+
+            <div class="card-body">
+
+                {{ formset.management_form }}
+
+                {% if formset.non_form_errors %}
+                    <div class="alert alert-danger">
+                        {{ formset.non_form_errors }}
+                    </div>
+                {% endif %}
+
+                <div id="product-forms">
+
+                    {% for item_form in formset %}
+                        <div class="product-form border rounded p-3 mb-3">
+
+                            {% for hidden in item_form.hidden_fields %}
+                                {{ hidden }}
+                            {% endfor %}
+
+                            <div class="row g-3 align-items-end">
+
+                                <div class="col-md-5">
+                                    <label class="form-label">Product</label>
+                                    {{ item_form.product }}
+                                    {% for error in item_form.product.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Quantity</label>
+                                    {{ item_form.quantity_ordered }}
+                                    {% for error in item_form.quantity_ordered.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Unit Cost (KSh)</label>
+                                    {{ item_form.unit_cost }}
+                                    {% for error in item_form.unit_cost.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="col-md-1">
+                                    {% if formset.can_delete %}
+                                        <div class="d-none">
+                                            {{ item_form.DELETE }}
+                                        </div>
+                                        <button type="button" class="btn btn-outline-danger btn-sm remove-item">
+                                            Remove
+                                        </button>
+                                    {% endif %}
+                                </div>
+
+                            </div>
+
+                            {% if item_form.non_field_errors %}
+                                <div class="text-danger small mt-2">
+                                    {{ item_form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <template id="empty-form-template">
+                    <div class="product-form border rounded p-3 mb-3">
+
+                        {% for hidden in formset.empty_form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+
+                        <div class="row g-3 align-items-end">
+
+                            <div class="col-md-5">
+                                <label class="form-label">Product</label>
+                                {{ formset.empty_form.product }}
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Quantity</label>
+                                {{ formset.empty_form.quantity_ordered }}
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Unit Cost (KSh)</label>
+                                {{ formset.empty_form.unit_cost }}
+                            </div>
+
+                            <div class="col-md-1">
+                                <button type="button" class="btn btn-outline-danger btn-sm remove-item">
+                                    Remove
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </template>
+
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">
+                Save Purchase Order
+            </button>
+
+            <a href="{% url 'procurement:purchase_order_list' %}" class="btn btn-outline-secondary">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const container = document.getElementById("product-forms");
+    const addButton = document.getElementById("add-item");
+    const totalForms = document.getElementById("id_items-TOTAL_FORMS");
+    const template = document.getElementById("empty-form-template");
+
+    addButton.addEventListener("click", function () {
+        const formIndex = parseInt(totalForms.value, 10);
+
+        const html = template.innerHTML.replace(
+            /__prefix__/g,
+            formIndex
+        );
+
+        container.insertAdjacentHTML("beforeend", html);
+        totalForms.value = formIndex + 1;
+    });
+
+    container.addEventListener("click", function (event) {
+        if (!event.target.classList.contains("remove-item")) {
+            return;
+        }
+
+        const productForm = event.target.closest(".product-form");
+        const deleteCheckbox = productForm.querySelector(
+            'input[type="checkbox"][name$="-DELETE"]'
+        );
+
+        const idField = productForm.querySelector(
+            'input[type="hidden"][name$="-id"]'
+        );
+
+        if (deleteCheckbox && idField && idField.value) {
+            deleteCheckbox.checked = true;
+            productForm.style.display = "none";
+        } else {
+            productForm.remove();
+        }
+    });
+});
+</script>
+{% endblock %}

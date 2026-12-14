@@ -109,6 +109,7 @@ INSTALLED_APPS = [
     "payments.apps.PaymentsConfig",
     "inventory.apps.InventoryConfig",
     "suppliers.apps.SuppliersConfig",
+    "procurement.apps.ProcurementConfig",
     "erp.apps.ErpConfig",
     "notifications.apps.NotificationsConfig",
     "reviews.apps.ReviewsConfig",

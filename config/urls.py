@@ -20,6 +20,9 @@ urlpatterns = [
     # Supplier management
     path("erp/suppliers/", include("suppliers.urls")),
 
+    # Procurement management
+    path("erp/procurement/", include("procurement.urls")),
+
     # Store functionality
     path("", include("store.urls")),
 

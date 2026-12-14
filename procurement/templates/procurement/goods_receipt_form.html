@@ -1,0 +1,162 @@
+
+{% extends "store/base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h2>Receive Goods</h2>
+        <p class="text-muted">
+            Purchase Order: <strong>{{ purchase_order.order_number }}</strong>
+        </p>
+        <p class="text-muted">
+            Supplier: {{ purchase_order.supplier.business_name }}
+        </p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Receipt Information</h5>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label for="receipt_number" class="form-label">
+                            Receipt Number / GRN Number
+                        </label>
+
+                        <input
+                            type="text"
+                            name="receipt_number"
+                            id="receipt_number"
+                            class="form-control"
+                            value="{{ receipt_number|default:'' }}"
+                            placeholder="e.g. GRN-2026-001"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="received_date" class="form-label">
+                            Received Date
+                        </label>
+
+                        <input
+                            type="date"
+                            name="received_date"
+                            id="received_date"
+                            class="form-control"
+                            value="{{ received_date|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="col-12">
+                        <label for="notes" class="form-label">
+                            Notes
+                        </label>
+
+                        <textarea
+                            name="notes"
+                            id="notes"
+                            class="form-control"
+                            rows="3"
+                            placeholder="Delivery condition, invoice reference, or other notes..."
+                        >{{ notes|default:'' }}</textarea>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Outstanding Products</h5>
+            </div>
+
+            <div class="card-body">
+
+                {% if outstanding_items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Ordered</th>
+                                    <th>Previously Received</th>
+                                    <th>Remaining</th>
+                                    <th>Receiving Now</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item in outstanding_items %}
+                                    <tr>
+                                        <td>{{ item.product.name }}</td>
+                                        <td>{{ item.quantity_ordered }}</td>
+                                        <td>{{ item.quantity_received }}</td>
+                                        <td>
+                                            <strong>{{ item.outstanding_quantity }}</strong>
+                                        </td>
+                                        <td>
+                                            <input
+                                                type="number"
+                                                name="quantity_{{ item.pk }}"
+                                                class="form-control"
+                                                min="0"
+                                                max="{{ item.outstanding_quantity }}"
+                                                placeholder="0"
+                                            >
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="text-muted small">
+                        Enter the quantity actually delivered for each product.
+                        Leave a field blank or enter zero if the product was not delivered.
+                        You cannot receive more than the outstanding quantity.
+                    </p>
+
+                {% else %}
+                    <div class="alert alert-info">
+                        All products in this purchase order have already been received.
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            {% if outstanding_items %}
+                <button type="submit" class="btn btn-success">
+                    Confirm Goods Receipt
+                </button>
+            {% endif %}
+
+            <a
+                href="{% url 'procurement:purchase_order_detail' purchase_order.pk %}"
+                class="btn btn-outline-secondary"
+            >
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}
